@@ -112,3 +112,89 @@ export function playSelectSound() {
   osc.start();
   osc.stop(ctx.currentTime + 0.08);
 }
+
+export function playLevelUpSound() {
+  const ctx = getCtx();
+  // Triumphant ascending fanfare
+  const notes = [523, 659, 784, 1047, 1318];
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain).connect(ctx.destination);
+    osc.type = i < 4 ? "sine" : "triangle";
+    const t = ctx.currentTime + i * 0.09;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.12 - i * 0.01, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    osc.start(t);
+    osc.stop(t + 0.28);
+  });
+}
+
+export function playWhooshSound() {
+  const ctx = getCtx();
+  // White noise filtered sweep
+  const bufferSize = ctx.sampleRate * 0.15;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(800, ctx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(4000, ctx.currentTime + 0.1);
+  filter.Q.value = 2;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.15, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start();
+}
+
+export function playCountdownTick() {
+  const ctx = getCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain).connect(ctx.destination);
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(880, ctx.currentTime);
+  gain.gain.setValueAtTime(0.08, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.05);
+}
+
+export function playAchievementSound() {
+  const ctx = getCtx();
+  // Sparkly achievement unlock
+  const sparkle = [1318, 1568, 2093, 1568, 2093, 2637];
+  sparkle.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain).connect(ctx.destination);
+    osc.type = "triangle";
+    const t = ctx.currentTime + i * 0.06;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.08, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.start(t);
+    osc.stop(t + 0.18);
+  });
+}
+
+export function playTimerWarning() {
+  const ctx = getCtx();
+  // Urgent double beep
+  [0, 0.12].forEach(offset => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain).connect(ctx.destination);
+    osc.type = "square";
+    osc.frequency.setValueAtTime(1000, ctx.currentTime + offset);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime + offset);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.08);
+    osc.start(ctx.currentTime + offset);
+    osc.stop(ctx.currentTime + offset + 0.08);
+  });
+}
